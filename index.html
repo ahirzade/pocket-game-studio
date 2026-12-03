@@ -1,73 +1,92 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0,user-scalable=no">
-<title>Pocket Game Studio - 3D Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Game Studio</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#0b1020;color:#fff;
- font-family:Arial,sans-serif;overflow:hidden;
+ margin:0;
+ background:#090e19;
+ color:white;
+ font-family:Arial,sans-serif;
 }
 header{
- height:60px;background:#151d33;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 12px;border-bottom:1px solid #2b3957;
+ padding:18px;
+ background:#111a2c;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #26344d;
 }
-header strong{color:#8da6ff;font-size:17px}
-header button{width:auto;margin:0;padding:9px 12px}
+.logo{font-size:22px;font-weight:bold;color:#64d9ff}
+main{max-width:1100px;margin:auto;padding:16px}
+.panel{
+ background:#111a2c;
+ border:1px solid #293953;
+ border-radius:14px;
+ padding:16px;
+ margin-bottom:16px;
+}
+textarea{
+ width:100%;height:110px;
+ background:#080f1c;color:white;
+ border:1px solid #354866;
+ border-radius:10px;padding:12px;
+ font-size:15px;resize:vertical;
+}
 button{
- background:#657eff;color:white;border:0;
- padding:11px;border-radius:9px;font-size:14px;
- cursor:pointer;touch-action:manipulation;
+ background:#087fc5;color:white;
+ border:0;border-radius:9px;
+ padding:12px 18px;
+ font-size:15px;font-weight:bold;
+ cursor:pointer;
 }
-button.secondary{background:#293651}
-button.active{background:#14b8a6}
-button.danger{background:#b94055}
-#layout{display:flex;height:calc(100dvh - 60px)}
-#sidebar{
- width:185px;background:#121a2d;
- padding:10px;overflow-y:auto;border-right:1px solid #2b3957;
+button:active{opacity:.7}
+.secondary{background:#283950}
+#game{
+ width:100%;height:390px;
+ background:#050a12;
+ border-radius:12px;
+ overflow:hidden;
+ position:relative;
 }
-#viewport{flex:1;position:relative;overflow:hidden}
-#canvas{width:100%;height:100%;display:block}
-h3{font-size:14px;margin:10px 0}
-.tool{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.tool button{padding:10px 4px;font-size:12px}
-.section{
- padding:9px 0;border-bottom:1px solid #293651;
+#game canvas{display:block;width:100%;height:100%}
+#gameTitle{
+ position:absolute;top:12px;left:12px;
+ z-index:2;background:#0009;
+ padding:8px;border-radius:7px;
+ pointer-events:none;
 }
-#selectedName{
- font-size:12px;color:#aebddd;overflow-wrap:anywhere;
+#score{
+ position:absolute;right:12px;top:12px;
+ z-index:2;background:#0009;padding:8px;
 }
-input[type=color]{width:100%;height:40px;border:0;background:none}
-input[type=range]{width:100%}
-#hint{
- position:absolute;bottom:10px;left:10px;right:10px;
- background:#111827cc;padding:10px;border-radius:9px;
- font-size:12px;color:#c6d2e9;pointer-events:none;
+#message{
+ position:absolute;inset:0;
+ display:flex;align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ background:#0009;z-index:3;
+ text-align:center;padding:20px;
 }
-#mobileTools{
- display:none;position:absolute;bottom:60px;left:8px;right:8px;
- grid-template-columns:repeat(4,1fr);gap:6px;
+#message h2{margin-bottom:8px}
+.controls{
+ display:flex;justify-content:center;
+ gap:20px;margin-top:12px;
 }
-#mobileTools button{padding:10px 3px;font-size:12px}
-#toast{
- position:absolute;top:12px;left:50%;transform:translateX(-50%);
- background:#183a35;color:#9ef5d0;padding:10px 14px;
- border-radius:10px;display:none;z-index:5;font-size:13px;
+.controls button{
+ width:75px;height:58px;font-size:22px;
+ touch-action:none;
 }
-@media(max-width:650px){
- #sidebar{width:130px;padding:7px}
- #sidebar button{font-size:11px;padding:9px 3px}
- #sidebar h3{font-size:12px}
- .tool{grid-template-columns:1fr}
- header strong{font-size:14px}
- header button{font-size:11px;padding:8px}
- #hint{bottom:8px;font-size:10px}
+.small{color:#aabbd0;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){
+ #game{height:340px}
+ header{padding:14px}
+ .logo{font-size:19px}
 }
 </style>
 </head>
@@ -75,658 +94,408 @@ input[type=range]{width:100%}
 <body>
 
 <header>
-<strong>🎮 Pocket Game Studio</strong>
-<div style="display:flex;gap:6px">
-<button class="secondary" onclick="saveScene()">💾 Save</button>
-<button onclick="playPreview()">▶ Play</button>
-</div>
+ <div class="logo">🎮 AI GAME STUDIO</div>
+ <div class="small">Mobile Game Creator</div>
 </header>
 
-<div id="layout">
+<main>
 
-<aside id="sidebar">
+ <section class="panel">
+  <h2>Create Your Game</h2>
+  <p class="small">
+   Describe your game and generate a playable 3D prototype.
+  </p>
 
-<div class="section">
-<h3>➕ Add Objects</h3>
-<div class="tool">
-<button onclick="addCube()">🧊 Cube</button>
-<button onclick="addSphere()">🔵 Sphere</button>
-<button onclick="addCylinder()">🛢 Cylinder</button>
-<button onclick="addTree()">🌳 Tree</button>
-<button onclick="addHouse()">🏠 House</button>
-<button onclick="addCar()">🚗 Car</button>
-</div>
-</div>
+  <textarea id="prompt"
+   placeholder="Example: Create a realistic 3D city running game with buildings, roads, trees and obstacles..."></textarea>
 
-<div class="section">
-<h3>🎯 Selected Object</h3>
-<div id="selectedName">Nothing selected</div>
-</div>
+  <br><br>
 
-<div class="section">
-<h3>Transform</h3>
-<div class="tool">
-<button onclick="moveSelected()">↔ Move</button>
-<button onclick="rotateSelected()">🔄 Rotate</button>
-<button onclick="scaleSelected()">↕ Scale</button>
-<button class="danger" onclick="deleteSelected()">🗑 Delete</button>
-</div>
-</div>
+  <div class="row">
+   <button id="generate">✨ Generate Game</button>
+   <button class="secondary" id="sample">Example Prompt</button>
+  </div>
 
-<div class="section">
-<h3>🎨 Color</h3>
-<input type="color" id="colorPicker" value="#667eea"
-oninput="changeColor(this.value)">
-</div>
+  <p class="small" id="status">Ready to create your game.</p>
+ </section>
 
-<div class="section">
-<h3>💡 Lighting</h3>
-<label class="small">Light intensity</label>
-<input type="range" min="0" max="3" step="0.1" value="1.5"
-oninput="setLight(this.value)">
-</div>
+ <section class="panel">
+  <h2>Game Preview</h2>
 
-<div class="section">
-<h3>🌎 Environment</h3>
-<button onclick="toggleNight()" style="width:100%">🌙 Day / Night</button>
-<button onclick="resetCamera()" style="width:100%;margin-top:6px"
-class="secondary">📷 Reset Camera</button>
-</div>
+  <div id="game">
+   <div id="gameTitle">Your 3D Game</div>
+   <div id="score">Score: 0</div>
 
-<div class="section">
-<h3>📁 Scene</h3>
-<button onclick="loadScene()" class="secondary" style="width:100%">Load Saved Scene</button>
-<button onclick="clearScene()" class="danger" style="width:100%;margin-top:6px">Clear Scene</button>
-</div>
+   <div id="message">
+    <h2>Welcome to AI Game Studio</h2>
+    <p>Enter a prompt and generate your first game.</p>
+   </div>
+  </div>
 
-</aside>
+  <div class="controls">
+   <button id="left">◀</button>
+   <button id="jump">⬆</button>
+   <button id="right">▶</button>
+  </div>
 
-<div id="viewport">
-<canvas id="canvas"></canvas>
+  <p class="small">
+   Controls: Use arrow keys or touch buttons.
+   Avoid obstacles and increase your score.
+  </p>
+ </section>
 
-<div id="toast"></div>
+ <section class="panel">
+  <h3>Game Settings</h3>
+  <div class="row">
+   <button class="secondary" id="restart">↻ Restart Game</button>
+  </div>
+  <p class="small">
+   This is the first playable prototype. More game editing
+   and AI generation features will be added in future versions.
+  </p>
+ </section>
 
-<div id="mobileTools">
-<button onclick="moveSelected()">Move</button>
-<button onclick="rotateSelected()">Rotate</button>
-<button onclick="scaleSelected()">Scale</button>
-<button onclick="deleteSelected()">Delete</button>
-</div>
+</main>
 
-<div id="hint">
-Touch an object to select it. Drag to move it. Drag empty space to rotate camera. Pinch to zoom.
-</div>
-
-</div>
-</div>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+ }
+}
+</script>
 
 <script type="module">
+import * as THREE from 'three';
 
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+const game = document.getElementById('game');
+const promptInput = document.getElementById('prompt');
+const statusText = document.getElementById('status');
+const message = document.getElementById('message');
+const scoreText = document.getElementById('score');
+const title = document.getElementById('gameTitle');
 
-const canvas=document.getElementById("canvas");
-const viewport=document.getElementById("viewport");
+let scene,camera,renderer,player;
+let obstacles=[], scenery=[];
+let running=false,score=0;
+let lane=0,jumpY=0,jumpVelocity=0;
+let spawnTimer=0,lastTime=0;
+let theme='city';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color("#10182b");
+function init(){
 
-const camera=new THREE.PerspectiveCamera(
- 60,1,0.1,1000
-);
-camera.position.set(8,7,10);
+ scene = new THREE.Scene();
+ scene.background = new THREE.Color('#87b9db');
+ scene.fog = new THREE.Fog('#87b9db',25,100);
 
-const renderer=new THREE.WebGLRenderer({
- canvas:canvas,
- antialias:true,
- powerPreference:"high-performance"
-});
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1;
-
-const ambient=new THREE.HemisphereLight("#ffffff","#52617c",1.2);
-scene.add(ambient);
-
-const sun=new THREE.DirectionalLight("#fff2d6",1.5);
-sun.position.set(8,12,5);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-scene.add(sun);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(200,200),
- new THREE.MeshStandardMaterial({
-  color:"#303c50",
-  roughness:1
- })
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.05;
-ground.receiveShadow=true;
-scene.add(ground);
-
-const grid=new THREE.GridHelper(100,100,"#65718b","#344055");
-grid.position.y=0.01;
-scene.add(grid);
-
-const objects=[];
-let selected=null;
-let night=false;
-
-let camRadius=15;
-let camAngle=0.7;
-let camHeight=7;
-
-let mode="move";
-
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
-const plane=new THREE.Plane(
- new THREE.Vector3(0,1,0),0
-);
-
-let dragObject=false;
-let dragCamera=false;
-let dragStart={x:0,y:0};
-let objectOffset=new THREE.Vector3();
-let lastPointer=null;
-
-let pinchDistance=0;
-
-function resize(){
- const w=viewport.clientWidth;
- const h=viewport.clientHeight;
-
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h,false);
-}
-window.addEventListener("resize",resize);
-resize();
-
-function updateCamera(){
- camera.position.set(
-  Math.sin(camAngle)*camRadius,
-  camHeight,
-  Math.cos(camAngle)*camRadius
+ camera = new THREE.PerspectiveCamera(
+  65,game.clientWidth/game.clientHeight,0.1,200
  );
- camera.lookAt(0,1,0);
-}
-updateCamera();
+ camera.position.set(0,6,10);
+ camera.lookAt(0,1,-5);
 
-function material(color){
- return new THREE.MeshStandardMaterial({
-  color:color,
-  roughness:0.65,
-  metalness:0.05
+ renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:'default'
  });
-}
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+ renderer.setSize(game.clientWidth,game.clientHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ game.prepend(renderer.domElement);
 
-function registerObject(obj,name){
- obj.name=name;
- obj.castShadow=true;
- obj.receiveShadow=true;
- scene.add(obj);
- objects.push(obj);
- selectObject(obj);
- return obj;
-}
+ const ambient = new THREE.HemisphereLight(0xffffff,0x465566,2);
+ scene.add(ambient);
 
-function addCube(){
- const obj=new THREE.Mesh(
-  new THREE.BoxGeometry(1,1,1),
-  material("#667eea")
+ const sun = new THREE.DirectionalLight(0xffffff,2.5);
+ sun.position.set(-8,15,8);
+ sun.castShadow=true;
+ scene.add(sun);
+
+ const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200,200),
+  new THREE.MeshStandardMaterial({color:0x557b45})
  );
- obj.position.set(0,0.5,0);
- registerObject(obj,"Cube");
-}
+ ground.rotation.x=-Math.PI/2;
+ ground.position.z=-45;
+ ground.receiveShadow=true;
+ scene.add(ground);
 
-function addSphere(){
- const obj=new THREE.Mesh(
-  new THREE.SphereGeometry(0.6,24,16),
-  material("#36b8e9")
+ const road = new THREE.Mesh(
+  new THREE.PlaneGeometry(9,200),
+  new THREE.MeshStandardMaterial({color:0x30343a})
  );
- obj.position.set(0,0.6,0);
- registerObject(obj,"Sphere");
-}
+ road.rotation.x=-Math.PI/2;
+ road.position.y=0.02;
+ road.position.z=-45;
+ road.receiveShadow=true;
+ scene.add(road);
 
-function addCylinder(){
- const obj=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.5,0.5,1,24),
-  material("#f3a44b")
- );
- obj.position.set(0,0.5,0);
- registerObject(obj,"Cylinder");
-}
-
-function addTree(){
- const group=new THREE.Group();
-
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(0.15,0.2,1.5,8),
-  material("#795139")
- );
- trunk.position.y=0.75;
-
- const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(0.8,12,10),
-  material("#28a85b")
- );
- leaves.position.y=1.8;
-
- group.add(trunk,leaves);
- group.position.set(0,0,0);
-
- registerObject(group,"Tree");
-}
-
-function addHouse(){
- const group=new THREE.Group();
-
- const base=new THREE.Mesh(
-  new THREE.BoxGeometry(2,1.5,2),
-  material("#e0c6a0")
- );
- base.position.y=0.75;
-
- const roof=new THREE.Mesh(
-  new THREE.ConeGeometry(1.65,1,4),
-  material("#bb5349")
- );
- roof.position.y=2;
- roof.rotation.y=Math.PI/4;
-
- group.add(base,roof);
- group.position.set(0,0,0);
-
- registerObject(group,"House");
-}
-
-function addCar(){
- const group=new THREE.Group();
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2,0.55,1),
-  material("#e34d5b")
- );
- body.position.y=0.55;
-
- const cabin=new THREE.Mesh(
-  new THREE.BoxGeometry(1.1,0.5,0.8),
-  material("#a9c9e5")
- );
- cabin.position.y=1;
-
- const wheelMat=material("#20242b");
-
- for(let x of [-0.65,0.65]){
-  for(let z of [-0.55,0.55]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25,0.25,0.18,16),
-    wheelMat
+ for(let x of [-1.5,1.5]){
+  for(let z=-95;z<10;z+=8){
+   const line=new THREE.Mesh(
+    new THREE.BoxGeometry(.08,.025,3),
+    new THREE.MeshStandardMaterial({color:0xffffff})
    );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,0.25,z);
-   group.add(wheel);
+   line.position.set(x,.04,z);
+   scene.add(line);
   }
  }
 
- group.add(body,cabin);
- registerObject(group,"Car");
+ const geometry=new THREE.BoxGeometry(.8,1.5,.8);
+ const material=new THREE.MeshStandardMaterial({
+  color:0x18bfff,roughness:.35,metalness:.2
+ });
+ player=new THREE.Mesh(geometry,material);
+ player.position.set(0,.8,3);
+ player.castShadow=true;
+ scene.add(player);
+
+ createScenery();
+
+ window.addEventListener('resize',resize);
+ animate(0);
 }
 
-function selectObject(obj){
- selected=obj;
- document.getElementById("selectedName").textContent=
- obj?obj.name:"Nothing selected";
+function createScenery(){
 
- if(obj && obj.material && obj.material.color){
-  document.getElementById("colorPicker").value=
-  "#"+obj.material.color.getHexString();
- }
-}
+ scenery.forEach(o=>scene.remove(o));
+ scenery=[];
 
-function changeColor(value){
- if(!selected)return;
+ for(let side of [-1,1]){
+  for(let z=-90;z<5;z+=9){
 
- selected.traverse(child=>{
-  if(child.isMesh && child.material){
-   if(child.material.color){
-    child.material.color.set(value);
+   let object;
+
+   if(theme==='forest'){
+    object=new THREE.Group();
+
+    const trunk=new THREE.Mesh(
+     new THREE.CylinderGeometry(.18,.28,2,8),
+     new THREE.MeshStandardMaterial({color:0x79502b})
+    );
+    trunk.position.y=1;
+    object.add(trunk);
+
+    const leaves=new THREE.Mesh(
+     new THREE.ConeGeometry(1.2,3,8),
+     new THREE.MeshStandardMaterial({color:0x176b35})
+    );
+    leaves.position.y=3;
+    object.add(leaves);
+
+   }else if(theme==='desert'){
+    object=new THREE.Mesh(
+     new THREE.CylinderGeometry(.3,.4,2,7),
+     new THREE.MeshStandardMaterial({color:0x6b9d45})
+    );
+
+   }else{
+    const height=3+Math.random()*9;
+    object=new THREE.Mesh(
+     new THREE.BoxGeometry(3,height,3),
+     new THREE.MeshStandardMaterial({
+      color:new THREE.Color().setHSL(
+       .58+Math.random()*.04,.3,.25+Math.random()*.15
+      ),
+      roughness:.8
+     })
+    );
+    object.position.y=height/2;
    }
+
+   object.position.x=side*(7+Math.random()*3);
+   object.position.z=z;
+   object.traverse?.(child=>{
+    if(child.isMesh) child.castShadow=true;
+   });
+   scene.add(object);
+   scenery.push(object);
   }
- });
-}
-
-function deleteSelected(){
- if(!selected)return;
-
- scene.remove(selected);
-
- selected.traverse(child=>{
-  if(child.geometry)child.geometry.dispose();
-  if(child.material){
-   if(Array.isArray(child.material)){
-    child.material.forEach(m=>m.dispose());
-   }else child.material.dispose();
-  }
- });
-
- const index=objects.indexOf(selected);
- if(index>=0)objects.splice(index,1);
-
- selectObject(null);
-}
-
-function moveSelected(){
- if(!selected)return;
- mode="move";
- toast("Move mode: drag object");
-}
-
-function rotateSelected(){
- if(!selected)return;
- selected.rotation.y+=Math.PI/4;
- toast("Object rotated 45°");
-}
-
-function scaleSelected(){
- if(!selected)return;
- selected.scale.multiplyScalar(1.2);
- toast("Object enlarged");
-}
-
-function setLight(value){
- sun.intensity=Number(value);
- ambient.intensity=0.7+Number(value)*0.3;
-}
-
-function toggleNight(){
- night=!night;
-
- if(night){
-  scene.background.set("#080d20");
-  ambient.color.set("#8097ff");
-  sun.color.set("#94aaff");
-  sun.intensity=0.3;
-  ambient.intensity=0.45;
- }else{
-  scene.background.set("#10182b");
-  ambient.color.set("#ffffff");
-  sun.color.set("#fff2d6");
-  sun.intensity=1.5;
-  ambient.intensity=1.2;
  }
 }
 
-function resetCamera(){
- camRadius=15;
- camAngle=0.7;
- camHeight=7;
- updateCamera();
+function clearObstacles(){
+ obstacles.forEach(o=>scene.remove(o));
+ obstacles=[];
 }
 
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.display="block";
+function createObstacle(){
 
- setTimeout(()=>{
-  el.style.display="none";
- },1800);
+ const colors=[0xff5544,0xffb52e,0xb65cff];
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(.9,1.3,.9),
+  new THREE.MeshStandardMaterial({
+   color:colors[Math.floor(Math.random()*colors.length)],
+   roughness:.65
+  })
+ );
+
+ const lanes=[-2,0,2];
+ mesh.position.set(
+  lanes[Math.floor(Math.random()*3)],
+  .65,-45
+ );
+ mesh.castShadow=true;
+ scene.add(mesh);
+ obstacles.push(mesh);
 }
 
-function saveScene(){
- const data=objects.map(obj=>({
-  name:obj.name,
-  type:obj.userData.type||obj.name,
-  position:obj.position.toArray(),
-  rotation:obj.rotation.toArray(),
-  scale:obj.scale.toArray(),
-  color:getObjectColor(obj)
- }));
+function startGame(){
 
- try{
-  localStorage.setItem("pocket3d_scene",JSON.stringify(data));
-  toast("Scene saved successfully!");
- }catch(e){
-  toast("Save failed");
- }
+ if(!scene)init();
+
+ clearObstacles();
+
+ score=0;
+ lane=0;
+ jumpY=0;
+ jumpVelocity=0;
+ spawnTimer=0;
+ running=true;
+
+ player.position.set(0,.8,3);
+
+ message.style.display='none';
+ statusText.textContent='3D Game is running!';
+ scoreText.textContent='Score: 0';
 }
 
-function getObjectColor(obj){
- let color="#ffffff";
- obj.traverse(child=>{
-  if(child.isMesh&&child.material&&child.material.color){
-   color="#"+child.material.color.getHexString();
-  }
- });
- return color;
-}
+function generateGame(){
 
-function loadScene(){
- const raw=localStorage.getItem("pocket3d_scene");
- if(!raw){
-  toast("No saved scene found");
+ const prompt=promptInput.value.trim();
+
+ if(!prompt){
+  statusText.textContent='Please enter a game prompt first.';
   return;
  }
 
- clearObjectsOnly();
+ const p=prompt.toLowerCase();
 
- try{
-  const data=JSON.parse(raw);
-  data.forEach(item=>{
-   let obj;
+ if(!scene)init();
 
-   switch(item.name){
-    case "Cube": addCube();break;
-    case "Sphere": addSphere();break;
-    case "Cylinder": addCylinder();break;
-    case "Tree": addTree();break;
-    case "House": addHouse();break;
-    case "Car": addCar();break;
-    default:addCube();
+ if(p.includes('forest')||p.includes('jungle')){
+  theme='forest';
+ }else if(p.includes('desert')||p.includes('sand')){
+  theme='desert';
+ }else{
+  theme='city';
+ }
+
+ createScenery();
+
+ const gameName=prompt.length>35
+  ?prompt.substring(0,35)+'...'
+  :prompt;
+
+ title.textContent='🎮 '+gameName;
+
+ startGame();
+
+ message.style.display='none';
+ statusText.textContent=
+  'Playable '+theme+' prototype generated successfully!';
+}
+
+function move(direction){
+ if(!running)return;
+ lane=Math.max(-1,Math.min(1,lane+direction));
+}
+
+function jump(){
+ if(!running||jumpY>0)return;
+ jumpVelocity=9;
+}
+
+function animate(time){
+
+ requestAnimationFrame(animate);
+
+ const delta=Math.min((time-lastTime)/1000,.04);
+ lastTime=time;
+
+ if(running){
+
+  player.position.x +=
+   (lane*2-player.position.x)*Math.min(12*delta,1);
+
+  if(jumpVelocity!==0||jumpY>0){
+   jumpY+=jumpVelocity*delta;
+   jumpVelocity-=22*delta;
+
+   if(jumpY<0){
+    jumpY=0;
+    jumpVelocity=0;
+   }
+  }
+
+  player.position.y=.8+jumpY;
+
+  spawnTimer+=delta;
+
+  if(spawnTimer>1.3){
+   createObstacle();
+   spawnTimer=0;
+  }
+
+  obstacles.forEach(o=>{
+   o.position.z+=15*delta;
+
+   if(o.position.z>5){
+    score+=10;
+    scene.remove(o);
+    obstacles=obstacles.filter(item=>item!==o);
    }
 
-   obj=selected;
-   obj.position.fromArray(item.position);
-   obj.rotation.fromArray(item.rotation);
-   obj.scale.fromArray(item.scale);
-   changeColor(item.color||"#ffffff");
+   const hit=
+    Math.abs(o.position.z-player.position.z)<.8 &&
+    Math.abs(o.position.x-player.position.x)<.85 &&
+    jumpY<1.3;
+
+   if(hit){
+    running=false;
+    message.innerHTML=
+     '<h2>Game Over!</h2>'+
+     '<p>Your score: '+score+'</p>'+
+     '<button onclick="window.playAgain()">Play Again</button>';
+    message.style.display='flex';
+    statusText.textContent='Game finished. Try again!';
+   }
   });
 
-  selectObject(null);
-  toast("Scene loaded!");
- }catch(e){
-  toast("Scene could not be loaded");
- }
-}
-
-function clearObjectsOnly(){
- [...objects].forEach(obj=>{
-  scene.remove(obj);
- });
- objects.length=0;
- selectObject(null);
-}
-
-function clearScene(){
- if(!confirm("Clear all objects?"))return;
- clearObjectsOnly();
- toast("Scene cleared");
-}
-
-function playPreview(){
- const oldBg=scene.background.clone();
-
- toast("Preview camera activated!");
-
- camRadius=8;
- camHeight=4;
- updateCamera();
-
- setTimeout(()=>{
-  camRadius=15;
-  camHeight=7;
-  updateCamera();
- },5000);
-}
-
-function getPointer(event){
- const rect=canvas.getBoundingClientRect();
-
- pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-
- raycaster.setFromCamera(pointer,camera);
-}
-
-function getHitObject(event){
- getPointer(event);
-
- const hits=raycaster.intersectObjects(objects,true);
- if(!hits.length)return null;
-
- let obj=hits[0].object;
- while(obj.parent&&!objects.includes(obj)){
-  obj=obj.parent;
- }
- return objects.includes(obj)?obj:null;
-}
-
-function pointerDown(event){
- event.preventDefault();
-
- canvas.setPointerCapture(event.pointerId);
-
- dragStart={x:event.clientX,y:event.clientY};
- lastPointer={x:event.clientX,y:event.clientY};
-
- const hit=getHitObject(event);
-
- if(hit){
-  selectObject(hit);
-
-  if(mode==="move"){
-   dragObject=true;
-
-   getPointer(event);
-   raycaster.ray.intersectPlane(plane,objectOffset);
-
-   objectOffset.sub(selected.position);
-  }
- }else{
-  selectObject(null);
-  dragCamera=true;
- }
-}
-
-function pointerMove(event){
- if(!lastPointer)return;
-
- const dx=event.clientX-lastPointer.x;
- const dy=event.clientY-lastPointer.y;
-
- lastPointer={x:event.clientX,y:event.clientY};
-
- if(dragObject&&selected){
-  getPointer(event);
-
-  const point=new THREE.Vector3();
-  if(raycaster.ray.intersectPlane(plane,point)){
-   selected.position.x=point.x-objectOffset.x;
-   selected.position.z=point.z-objectOffset.z;
-  }
+  scoreText.textContent='Score: '+score;
  }
 
- if(dragCamera){
-  camAngle-=dx*0.008;
-  camHeight+=dy*0.04;
-  camHeight=Math.max(1,Math.min(20,camHeight));
-  updateCamera();
- }
+ renderer?.render(scene,camera);
 }
 
-function pointerUp(){
- dragObject=false;
- dragCamera=false;
- lastPointer=null;
+window.playAgain=startGame;
+
+function resize(){
+ if(!renderer||!camera)return;
+ camera.aspect=game.clientWidth/game.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(game.clientWidth,game.clientHeight);
 }
 
-canvas.addEventListener("pointerdown",pointerDown);
-canvas.addEventListener("pointermove",pointerMove);
-canvas.addEventListener("pointerup",pointerUp);
-canvas.addEventListener("pointercancel",pointerUp);
+document.getElementById('generate').onclick=generateGame;
 
-canvas.addEventListener("wheel",event=>{
- camRadius+=event.deltaY*0.01;
- camRadius=Math.max(3,Math.min(80,camRadius));
- updateCamera();
-},{passive:true});
+document.getElementById('sample').onclick=()=>{
+ promptInput.value=
+ 'Create a realistic 3D city game with roads, buildings, trees and obstacles';
+};
 
-let touchStartDistance=0;
+document.getElementById('restart').onclick=startGame;
+document.getElementById('left').onclick=()=>move(-1);
+document.getElementById('right').onclick=()=>move(1);
+document.getElementById('jump').onclick=jump;
 
-canvas.addEventListener("touchstart",event=>{
- if(event.touches.length===2){
-  touchStartDistance=Math.hypot(
-   event.touches[0].clientX-event.touches[1].clientX,
-   event.touches[0].clientY-event.touches[1].clientY
-  );
- }
-},{passive:true});
-
-canvas.addEventListener("touchmove",event=>{
- if(event.touches.length===2){
-  const distance=Math.hypot(
-   event.touches[0].clientX-event.touches[1].clientX,
-   event.touches[0].clientY-event.touches[1].clientY
-  );
-
-  if(touchStartDistance>0){
-   camRadius-= (distance-touchStartDistance)*0.02;
-   camRadius=Math.max(3,Math.min(80,camRadius));
-   updateCamera();
-  }
-
-  touchStartDistance=distance;
- }
-},{passive:true});
-
-function animate(){
- requestAnimationFrame(animate);
- renderer.render(scene,camera);
-}
-animate();
-
-window.addCube=addCube;
-window.addSphere=addSphere;
-window.addCylinder=addCylinder;
-window.addTree=addTree;
-window.addHouse=addHouse;
-window.addCar=addCar;
-window.saveScene=saveScene;
-window.loadScene=loadScene;
-window.clearScene=clearScene;
-window.deleteSelected=deleteSelected;
-window.moveSelected=moveSelected;
-window.rotateSelected=rotateSelected;
-window.scaleSelected=scaleSelected;
-window.changeColor=changeColor;
-window.setLight=setLight;
-window.toggleNight=toggleNight;
-window.resetCamera=resetCamera;
-window.playPreview=playPreview;
-
-toast("3D Studio ready!");
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')move(-1);
+ if(e.key==='ArrowRight'||e.key==='d')move(1);
+ if(e.key==='ArrowUp'||e.key===' ')jump();
+});
 
 </script>
-
 </body>
- </html>
- 
+                                         </html>
